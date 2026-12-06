@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Torre de Control Logística — Sanidad Animal (Simulación 3 Días)</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body><header>
+    <div class="brand">
+      <div class="brand-logo"><img src="assets/logo-brouwer.png" alt="Logotipo de Brouwer" /></div>
+      <div class="brand-copy">
+        <h1>Torre de Control Logística — Sanidad Animal (Tortuguitas)</h1>
+        <p>Simulación 3 días · Dotación: 1 Supervisor + 14 Operarios · Agentes &amp; Subagentes Human-in-the-Loop</p>
+      </div>
+    </div>
+    <div class="controls">
+      <div class="account-controls" id="account-controls" hidden>
+        <span id="current-user" class="user-pill"></span>
+        <button id="btn-logout" class="btn-reset">Cerrar sesión</button>
+      </div>
+      <div class="simulation-controls" id="simulation-controls" hidden>
+        <div class="btn-group" id="dia-group">
+          <button data-dia="1" class="active">Día 1 (Lun)</button>
+          <button data-dia="2">Día 2 (Mar)</button>
+          <button data-dia="3">Día 3 (Mié)</button>
+        </div>
+        <div class="btn-group" id="corte-group">
+          <button data-corte="07:30" class="active">07:30</button>
+          <button data-corte="11:30">11:30</button>
+          <button data-corte="14:15">14:15</button>
+        </div>
+        <button id="btn-reset" class="btn-reset">Reiniciar Simulación</button>
+      </div>
+    </div>
+  </header>
+
+    <section id="login-screen" class="login-wrap" aria-labelledby="login-title">
+    <div class="card login-card">
+      <h2 id="login-title">Acceso a la Torre de Control</h2>
+      <p>Seleccioná quién quiere ingresar y luego escribí su clave.</p>
+      <form id="login-form">
+        <label for="access-user">Usuario</label>
+        <select id="access-user" name="access-user" required>
+          <option value="" disabled selected>Seleccionar usuario</option>
+          <option value="eduardo">Eduardo — Jefe de Logística</option>
+          <option value="mariano">Mariano — Gerente de Operaciones</option>
+        </select>
+        <label for="access-key">Clave de acceso</label>
+        <input id="access-key" name="access-key" type="password" autocomplete="off" required />
+        <button class="btn-login" type="submit">Ingresar</button>
+        <p id="login-message" class="login-message" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+  <main id="app" hidden></main>
+
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
+
+
+
+
+
+
+
+
