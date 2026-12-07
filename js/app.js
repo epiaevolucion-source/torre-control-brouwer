@@ -3,7 +3,7 @@ function render() {
       const kpis = computeKpis(esc);
 
       const kpiHtml = kpis.map(k => `
-        <div class="card">
+        <div class="card kpi-card">
           <div class="kpi-top">
             <span class="kpi-label">${k.label}</span>
             ${badge(k.estEfectivo)}
@@ -129,7 +129,7 @@ function render() {
 
       document.getElementById("app").innerHTML = `
         <p class="kpi-target-note">Objetivos de referencia del simulacro; no son metas oficiales de la compañía.</p>
-        <div class="grid-6">${kpiHtml}</div>
+        <div class="grid-6 ${state.vista === "piso" ? "role-piso" : "role-ejecutiva"}">${kpiHtml}</div>
         <div class="two-col">
           <div class="card">
             <h2>${vistaTitulo}</h2>
