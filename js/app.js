@@ -1,4 +1,42 @@
 function render() {
+      const appRoot = document.getElementById("app");
+      const tabs = `
+        <nav class="dashboard-tabs" aria-label="Vistas del tablero">
+          <button type="button" class="dashboard-tab ${state.panel === "operativa" ? "active" : ""}" aria-pressed="${state.panel === "operativa"}" onclick="openDashboardPanel('operativa')">Vista operativa</button>
+          <button type="button" class="dashboard-tab ${state.panel === "mensual" ? "active" : ""}" aria-pressed="${state.panel === "mensual"}" onclick="openDashboardPanel('mensual')">Impacto mensual</button>
+        </nav>`;
+      document.getElementById("simulation-controls").hidden = state.panel === "mensual";
+      if (state.panel === "mensual") {
+        const productivityGain = ((SLOTTING_IMPACT_BASE.targetProductivity / SLOTTING_IMPACT_BASE.baselineProductivity - 1) * 100).toFixed(1).replace(".", ",");
+        const hoursReduction = ((1 - SLOTTING_IMPACT_BASE.baselineProductivity / SLOTTING_IMPACT_BASE.targetProductivity) * 100).toFixed(1).replace(".", ",");
+        appRoot.innerHTML = `${tabs}
+          <section class="card monthly-dashboard" aria-labelledby="monthly-title">
+            <div class="slotting-header"><div><p class="slotting-eyebrow">PROYECCIÓN DE SIMULACIÓN · NO ES CIERRE REAL</p><h2 id="monthly-title">Impacto mensual del piloto de slotting</h2></div><span class="badge b-info">CORTE MENSUAL</span></div>
+            <p class="slotting-intro">Toma la brecha del peor corte del simulacro de 3 días frente al objetivo. Ingresá el volumen mensual y el costo hora-hombre para estimar el valor potencial.</p>
+            <div class="monthly-gap-grid">
+              <article class="monthly-gap"><span>Productividad de picking</span><strong>${SLOTTING_IMPACT_BASE.baselineProductivity} → ${SLOTTING_IMPACT_BASE.targetProductivity} lín/hh</strong><b>+${productivityGain}% líneas por hora-hombre</b></article>
+              <article class="monthly-gap"><span>Horas para el mismo volumen</span><strong>${hoursReduction}% menos</strong><b>Si se sostiene el objetivo de ${SLOTTING_IMPACT_BASE.targetProductivity} lín/hh</b></article>
+              <article class="monthly-gap"><span>Cut-off</span><strong>${SLOTTING_IMPACT_BASE.baselineCutoff}% → ${SLOTTING_IMPACT_BASE.targetCutoff}%</strong><b>Brecha: +${SLOTTING_IMPACT_BASE.targetCutoff - SLOTTING_IMPACT_BASE.baselineCutoff} puntos</b></article>
+              <article class="monthly-gap"><span>IRA / FEFO</span><strong>${String(SLOTTING_IMPACT_BASE.baselineFefo).replace(".", ",")}% → &gt;${String(SLOTTING_IMPACT_BASE.targetFefo).replace(".", ",")}%</strong><b>Brecha: &gt;0,5 puntos</b></article>
+            </div>
+            <div class="monthly-calculator">
+              <div><p class="slotting-eyebrow">ESTIMACIÓN ECONÓMICA CON TUS DATOS</p><h3>Proyección de ahorro bruto mensual</h3><p>Sin volumen mensual ni costo de hora-hombre del depósito, no se asigna un monto en pesos.</p></div>
+              <div class="monthly-fields">
+                <label for="monthly-period">Mes del corte<input id="monthly-period" type="month" value="${state.monthlyInputs.period}" onchange="updateMonthlyInput('period', this.value)" /></label>
+                <label for="monthly-lines">Líneas de picking del mes<input id="monthly-lines" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 12000" value="${state.monthlyInputs.lines}" oninput="updateMonthlyInput('lines', this.value)" /></label>
+                <label for="monthly-cost">Costo total por hora-hombre (ARS)<input id="monthly-cost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Ingresar costo real" value="${state.monthlyInputs.costPerHour}" oninput="updateMonthlyInput('costPerHour', this.value)" /></label>
+              </div>
+              <div class="monthly-result" aria-live="polite">
+                <div><span>Horas potencialmente liberadas</span><strong id="monthly-hours-saved">Completá volumen mensual</strong></div>
+                <div><span>Ahorro bruto teórico</span><strong id="monthly-money-saved">Completá volumen y costo hora</strong></div>
+                <small>Fórmula: (líneas ÷ 27 − líneas ÷ 35) × costo hora-hombre. Supone que se alcanza y sostiene el objetivo.</small>
+              </div>
+            </div>
+            <p class="muted-note monthly-caveat">La simulación no mide metros recorridos, costo laboral ni volumen mensual, y no demuestra que el slotting por sí solo genere estas mejoras. Confirmar con un piloto antes/después; el cálculo no contempla costos de implementación ni otros ahorros.</p>
+          </section>`;
+        calculateMonthlyImpact();
+        return;
+      }
       const esc = DATA[state.dia][state.corte];
       const kpis = computeKpis(esc);
 
@@ -169,7 +207,7 @@ function render() {
           <p class="muted-note slotting-note">${slottingPlan.note}</p>
         </section>`;
 
-      document.getElementById("app").innerHTML = `
+      appRoot.innerHTML = `${tabs}
         <p class="kpi-target-note">Objetivos de referencia del simulacro; no son metas oficiales de la compañía.</p>
         <div class="grid-6 ${state.vista === "piso" ? "role-piso" : "role-ejecutiva"}">${kpiHtml}</div>
         ${slottingPanel}
@@ -202,6 +240,37 @@ window.manageSlotting = function(action) {
   if (action === "solicitar" && currentUser.view === "ejecutiva") state.slottingRequested = true;
   render();
 };
+
+window.openDashboardPanel = function(panel) {
+  state.panel = panel === "mensual" ? "mensual" : "operativa";
+  render();
+};
+
+window.updateMonthlyInput = function(field, value) {
+  if (!currentUser || !["period", "lines", "costPerHour"].includes(field)) return;
+  state.monthlyInputs[field] = value;
+  calculateMonthlyImpact();
+};
+
+function calculateMonthlyImpact() {
+  const hoursOutput = document.getElementById("monthly-hours-saved");
+  const moneyOutput = document.getElementById("monthly-money-saved");
+  if (!hoursOutput || !moneyOutput) return;
+
+  const lines = Number(state.monthlyInputs.lines);
+  const hourlyCost = Number(state.monthlyInputs.costPerHour);
+  if (!Number.isFinite(lines) || lines <= 0) {
+    hoursOutput.textContent = "Completá volumen mensual";
+    moneyOutput.textContent = "Completá volumen y costo hora";
+    return;
+  }
+
+  const hoursSaved = lines / SLOTTING_IMPACT_BASE.baselineProductivity - lines / SLOTTING_IMPACT_BASE.targetProductivity;
+  hoursOutput.textContent = `${new Intl.NumberFormat("es-AR", { maximumFractionDigits: 1 }).format(hoursSaved)} h/mes`;
+  moneyOutput.textContent = Number.isFinite(hourlyCost) && hourlyCost > 0
+    ? new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(hoursSaved * hourlyCost)
+    : "Ingresá el costo real por hora";
+}
 
 function showDashboard(user) {
   document.getElementById("login-screen").hidden = true;

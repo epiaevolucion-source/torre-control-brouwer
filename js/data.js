@@ -5,7 +5,9 @@ const INITIAL_STATE = {
       decisiones: {},
       seguimientoGerencial: {},
       slottingOrderIssued: false,
-      slottingRequested: false
+      slottingRequested: false,
+      panel: "operativa",
+      monthlyInputs: { period: "", lines: "", costPerHour: "" }
     };
 
     const ACCESS_USERS = [
@@ -70,6 +72,14 @@ const INITIAL_STATE = {
       { label: "Exactitud IRA / FEFO", observed: "99,2%", target: "> 99,7%", gap: "> +0,5 puntos porcentuales" },
       { label: "Recorridos de picking", observed: "No medidos", target: "Reducir desplazamientos", gap: "Medir tiempo/distancia en el piloto" }
     ];
+    const SLOTTING_IMPACT_BASE = {
+      baselineProductivity: 27,
+      targetProductivity: 35,
+      baselineCutoff: 85,
+      targetCutoff: 95,
+      baselineFefo: 99.2,
+      targetFefo: 99.7
+    };
     const DATA = {
       1: {
         "07:30": {
