@@ -137,15 +137,35 @@ function render() {
       const slottingTargetsHtml = SLOTTING_TARGETS.map(target => `
         <span><strong>${target.label}</strong>${target.value}</span>
       `).join("");
+      const slottingImpactHtml = SLOTTING_IMPACT.map(impact => `
+        <div class="slotting-impact-item">
+          <span>${impact.label}</span>
+          <strong>${impact.observed} <b aria-hidden="true">→</b> ${impact.target}</strong>
+          <small>${impact.gap}</small>
+        </div>
+      `).join("");
+      const slottingActionHtml = state.vista === "piso"
+        ? state.slottingOrderIssued
+          ? `<p class="slotting-action-status" role="status">Orden simulada emitida. Completar zona y destinos validados antes de mover mercadería.</p>`
+          : `<button class="btn-slotting" type="button" onclick="manageSlotting('emitir')">Emitir orden simulada a los operarios</button>`
+        : state.slottingRequested
+          ? `<p class="slotting-action-status" role="status">Solicitud ejecutiva registrada para que Jefatura prepare y ejecute el piloto.</p>`
+          : `<button class="btn-slotting" type="button" onclick="manageSlotting('solicitar')">Solicitar ejecución del piloto a Jefatura</button>`;
       const slottingPanel = `
         <section class="card slotting-plan ${state.vista === "piso" ? "role-piso" : "role-ejecutiva"}" aria-labelledby="slotting-title">
           <div class="slotting-header">
             <div><p class="slotting-eyebrow">PROPUESTA SIMULADA · ${slottingPlan.executive ? "SEGUIMIENTO EJECUTIVO" : "ACCIÓN OPERATIVA"}</p><h2 id="slotting-title">${slottingPlan.title}</h2></div>
-            <span class="badge b-info">POR EVALUAR</span>
+            <span class="badge b-info">${slottingPlan.executive ? "DECISIÓN EJECUTIVA" : state.slottingOrderIssued ? "ORDEN EMITIDA" : "LISTA PARA ORDENAR"}</span>
           </div>
           <p class="slotting-intro">${slottingPlan.intro}</p>
           <div class="slotting-grid">${slottingStepsHtml}</div>
+          <div class="slotting-impact">
+            <h3>Mejora potencial según las brechas del simulacro</h3>
+            <p class="slotting-impact-caption">Peor corte registrado frente al objetivo de referencia; no es una promesa ni un resultado atribuible solo al slotting.</p>
+            <div class="slotting-impact-grid">${slottingImpactHtml}</div>
+          </div>
           <div class="slotting-targets"><span class="slotting-target-label">Objetivos de referencia para revisar el piloto</span>${slottingTargetsHtml}</div>
+          <div class="slotting-actions">${slottingActionHtml}</div>
           <p class="muted-note slotting-note">${slottingPlan.note}</p>
         </section>`;
 
@@ -175,6 +195,14 @@ window.manageAlert = function(id, action) {
   setManagerFollowUp(id, action);
   render();
 };
+
+window.manageSlotting = function(action) {
+  if (!currentUser) return;
+  if (action === "emitir" && currentUser.view === "piso") state.slottingOrderIssued = true;
+  if (action === "solicitar" && currentUser.view === "ejecutiva") state.slottingRequested = true;
+  render();
+};
+
 function showDashboard(user) {
   document.getElementById("login-screen").hidden = true;
   document.getElementById("app").hidden = false;

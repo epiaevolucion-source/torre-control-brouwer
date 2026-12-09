@@ -126,6 +126,23 @@
     .slotting-targets strong { color: var(--text); font-weight: 700; }
     .slotting-target-label { width: 100%; color: var(--muted); font-size: 0.7rem; }
     .slotting-note { margin-bottom: 0; }
+    .slotting-impact { margin-top: 16px; padding: 13px; background: rgba(10, 19, 35, 0.38); border: 1px solid var(--border); border-radius: 9px; }
+    .slotting-impact h3 { margin: 0 0 3px; font-size: 0.86rem; }
+    .slotting-impact-caption { margin: 0 0 11px; color: var(--muted); font-size: 0.72rem; }
+    .slotting-impact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 8px; }
+    .slotting-impact-item { display: grid; gap: 3px; padding: 10px; background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px; }
+    .slotting-impact-item > span { color: var(--muted); font-size: 0.7rem; }
+    .slotting-impact-item > strong { font-size: 0.8rem; }
+    .slotting-impact-item > strong b { color: var(--accent); }
+    .role-ejecutiva .slotting-impact-item > strong b { color: #f0abfc; }
+    .slotting-impact-item > small { color: #bae6fd; font-size: 0.7rem; font-weight: 650; }
+    .role-ejecutiva .slotting-impact-item > small { color: #f5d0fe; }
+    .slotting-actions { display: flex; justify-content: flex-start; margin-top: 13px; }
+    .btn-slotting { min-height: 40px; padding: 8px 12px; color: #082f49; background: var(--accent); border: 1px solid rgba(56, 189, 248, 0.7); border-radius: 7px; font-weight: 750; }
+    .btn-slotting:hover { background: #7dd3fc; }
+    .role-ejecutiva .btn-slotting { color: #3b0764; background: #e879f9; border-color: rgba(232, 121, 249, 0.75); }
+    .role-ejecutiva .btn-slotting:hover { background: #f0abfc; }
+    .slotting-action-status { margin: 0; padding: 9px 11px; color: #bbf7d0; background: rgba(20, 83, 45, 0.35); border: 1px solid rgba(74, 222, 128, 0.4); border-radius: 7px; font-size: 0.78rem; font-weight: 650; }
     .kpi-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
     .kpi-label { font-size: 0.78rem; color: var(--muted); }
     .kpi-val { font-size: 1.42rem; font-weight: 700; margin-top: 6px; }

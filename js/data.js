@@ -3,7 +3,9 @@ const INITIAL_STATE = {
       dia: 1,
       corte: "07:30",
       decisiones: {},
-      seguimientoGerencial: {}
+      seguimientoGerencial: {},
+      slottingOrderIssued: false,
+      slottingRequested: false
     };
 
     const ACCESS_USERS = [
@@ -32,26 +34,26 @@ const INITIAL_STATE = {
     // Propuesta de slotting para el simulacro; no describe una medición ni un layout real.
     const SLOTTING_PLAN = {
       piso: {
-        title: "Plan operativo de slotting",
-        intro: "Propuesta simulada para reducir recorridos de picking y reforzar la identificación de SKU/lote.",
+        title: "Orden de trabajo: piloto de slotting",
+        intro: "Secuencia sugerida para que Eduardo instruya a los operarios y ejecute un piloto en una zona que Jefatura identifique en el layout.",
         steps: [
-          { title: "Mapear rotación", detail: "Relevar movimientos por SKU y clasificar frecuencia antes de cambiar ubicaciones." },
-          { title: "Separar SKU y lote", detail: "Evitar mezclar lotes en una posición; el simulacro reporta mezcla A-2511/A-2512 en PT-ANT-12." },
-          { title: "Proponer ubicaciones", detail: "Acercar referencias de mayor frecuencia al picking, manteniendo FEFO y las zonas calificadas de 2–8 °C." },
-          { title: "Medir el piloto", detail: "Comparar productividad, IRA/FEFO, inventario cíclico y cut-off contra sus objetivos de referencia." }
+          { title: "Supervisor · definir zona y lista", detail: "Consultar movimientos por SKU en WMS, elegir una zona piloto y entregar a los operarios la lista de SKU y ubicaciones destino validadas." },
+          { title: "Operarios · preparar posiciones", detail: "Confirmar código de producto, lote y rótulo antes de mover. En PT-ANT-12 separar A-2511 de A-2512: el simulacro reporta mezcla." },
+          { title: "Operarios · reubicar por frecuencia", detail: "Acercar las referencias más tomadas al frente de picking; dejar reserva identificada y mantener productos de 2–8 °C en zona calificada." },
+          { title: "Supervisor · validar y liberar", detail: "Escanear cada movimiento, actualizar WMS, hacer conteo de control y probar un pedido con FEFO antes de habilitar la nueva ubicación." }
         ],
-        note: "El simulacro no incluye el mapa del depósito ni el ranking completo de rotación. Eduardo valida esos datos antes de proponer movimientos.",
+        note: "No se incluyen códigos de pasillo ni ubicaciones porque el simulacro no trae el layout del depósito. La orden debe completarse con destinos validados por Jefatura.",
         executive: false
       },
       ejecutiva: {
-        title: "Iniciativa ejecutiva: slotting",
-        intro: "Evaluar un piloto operativo con criterios de control y decisión antes de extender cambios de layout.",
+        title: "Decisión ejecutiva: activar piloto de slotting",
+        intro: "Mariano solicita a Jefatura ejecutar una prueba acotada; la instrucción diaria a los operarios queda a cargo de Eduardo y del supervisor.",
         steps: [
-          { title: "Solicitar diagnóstico a Jefatura", detail: "Pedir mapa de rotación por SKU y propuesta de ubicaciones para un piloto acotado." },
-          { title: "Asegurar controles", detail: "Revisar separación de lotes, cumplimiento FEFO y resguardo de productos de 2–8 °C." },
-          { title: "Decidir con resultados", detail: "Comparar productividad, IRA/FEFO, inventario cíclico y cut-off antes de escalar la iniciativa." }
+          { title: "Solicitar ejecución a Jefatura", detail: "Pedir zona piloto, listado de SKU de mayor frecuencia y ubicaciones destino validadas en WMS." },
+          { title: "Exigir controles de operación", detail: "Separación SKU/lote, confirmación por escaneo, FEFO y permanencia de producto frío en zona calificada de 2–8 °C." },
+          { title: "Revisar resultados del piloto", detail: "Comparar KPIs antes y después del cambio. Autorizar extensión solo si mejora el flujo sin deteriorar exactitud ni control." }
         ],
-        note: "El simulacro no cuantifica ahorros ni resultados atribuibles al slotting; cualquier escalamiento queda sujeto a medir el piloto.",
+        note: "Las mejoras numéricas muestran la brecha entre el peor corte simulado y los objetivos de referencia; no son una promesa de resultado ni una atribución causal al slotting.",
         executive: true
       }
     };
@@ -60,6 +62,13 @@ const INITIAL_STATE = {
       { label: "IRA / FEFO", value: KPI_TARGETS.piso.iraFefo },
       { label: "Inventario cíclico", value: KPI_TARGETS.piso.invCiclico },
       { label: "Cut-off", value: KPI_TARGETS.piso.cutoff }
+    ];
+    // Brechas calculadas con mínimos de la simulación frente a sus objetivos; no son efectos garantizados del slotting.
+    const SLOTTING_IMPACT = [
+      { label: "Productividad Picking", observed: "27 lín/hh", target: "35 lín/hh", gap: "+8 lín/hh · +29,6%" },
+      { label: "Cumplimiento Cut-off", observed: "85%", target: "95%", gap: "+10 puntos porcentuales" },
+      { label: "Exactitud IRA / FEFO", observed: "99,2%", target: "> 99,7%", gap: "> +0,5 puntos porcentuales" },
+      { label: "Recorridos de picking", observed: "No medidos", target: "Reducir desplazamientos", gap: "Medir tiempo/distancia en el piloto" }
     ];
     const DATA = {
       1: {
