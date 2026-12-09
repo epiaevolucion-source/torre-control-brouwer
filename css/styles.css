@@ -1,6 +1,7 @@
 :root {
       --bg: #0b1120;
       --panel: #111827;
+      --card: #16243b;
       --panel-2: #0f172a;
       --text: #f8fafc;
       --muted: #94a3b8;
@@ -92,7 +93,7 @@
       margin-bottom: 16px;
     }
     .card {
-      background: var(--panel);
+      background: var(--card);
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 14px;
