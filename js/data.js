@@ -29,6 +29,38 @@ const INITIAL_STATE = {
         bpmCapas: "≥ 98%"
       }
     };
+    // Propuesta de slotting para el simulacro; no describe una medición ni un layout real.
+    const SLOTTING_PLAN = {
+      piso: {
+        title: "Plan operativo de slotting",
+        intro: "Propuesta simulada para reducir recorridos de picking y reforzar la identificación de SKU/lote.",
+        steps: [
+          { title: "Mapear rotación", detail: "Relevar movimientos por SKU y clasificar frecuencia antes de cambiar ubicaciones." },
+          { title: "Separar SKU y lote", detail: "Evitar mezclar lotes en una posición; el simulacro reporta mezcla A-2511/A-2512 en PT-ANT-12." },
+          { title: "Proponer ubicaciones", detail: "Acercar referencias de mayor frecuencia al picking, manteniendo FEFO y las zonas calificadas de 2–8 °C." },
+          { title: "Medir el piloto", detail: "Comparar productividad, IRA/FEFO, inventario cíclico y cut-off contra sus objetivos de referencia." }
+        ],
+        note: "El simulacro no incluye el mapa del depósito ni el ranking completo de rotación. Eduardo valida esos datos antes de proponer movimientos.",
+        executive: false
+      },
+      ejecutiva: {
+        title: "Iniciativa ejecutiva: slotting",
+        intro: "Evaluar un piloto operativo con criterios de control y decisión antes de extender cambios de layout.",
+        steps: [
+          { title: "Solicitar diagnóstico a Jefatura", detail: "Pedir mapa de rotación por SKU y propuesta de ubicaciones para un piloto acotado." },
+          { title: "Asegurar controles", detail: "Revisar separación de lotes, cumplimiento FEFO y resguardo de productos de 2–8 °C." },
+          { title: "Decidir con resultados", detail: "Comparar productividad, IRA/FEFO, inventario cíclico y cut-off antes de escalar la iniciativa." }
+        ],
+        note: "El simulacro no cuantifica ahorros ni resultados atribuibles al slotting; cualquier escalamiento queda sujeto a medir el piloto.",
+        executive: true
+      }
+    };
+    const SLOTTING_TARGETS = [
+      { label: "Productividad Picking", value: KPI_TARGETS.piso.pickingProd },
+      { label: "IRA / FEFO", value: KPI_TARGETS.piso.iraFefo },
+      { label: "Inventario cíclico", value: KPI_TARGETS.piso.invCiclico },
+      { label: "Cut-off", value: KPI_TARGETS.piso.cutoff }
+    ];
     const DATA = {
       1: {
         "07:30": {

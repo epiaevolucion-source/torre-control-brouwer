@@ -127,9 +127,32 @@ function render() {
             <p>Mariano sigue los indicadores y riesgos del corte, solicita planes a Jefatura o eleva temas a Dirección. Las tareas de dotación, equipos e instalaciones se resuelven en la vista operativa.</p>
           </div>`;
 
+      const slottingPlan = SLOTTING_PLAN[state.vista === "piso" ? "piso" : "ejecutiva"];
+      const slottingStepsHtml = slottingPlan.steps.map((step, index) => `
+        <div class="slotting-step">
+          <span class="slotting-step-index">${String(index + 1).padStart(2, "0")}</span>
+          <div><h3>${step.title}</h3><p>${step.detail}</p></div>
+        </div>
+      `).join("");
+      const slottingTargetsHtml = SLOTTING_TARGETS.map(target => `
+        <span><strong>${target.label}</strong>${target.value}</span>
+      `).join("");
+      const slottingPanel = `
+        <section class="card slotting-plan ${state.vista === "piso" ? "role-piso" : "role-ejecutiva"}" aria-labelledby="slotting-title">
+          <div class="slotting-header">
+            <div><p class="slotting-eyebrow">PROPUESTA SIMULADA · ${slottingPlan.executive ? "SEGUIMIENTO EJECUTIVO" : "ACCIÓN OPERATIVA"}</p><h2 id="slotting-title">${slottingPlan.title}</h2></div>
+            <span class="badge b-info">POR EVALUAR</span>
+          </div>
+          <p class="slotting-intro">${slottingPlan.intro}</p>
+          <div class="slotting-grid">${slottingStepsHtml}</div>
+          <div class="slotting-targets"><span class="slotting-target-label">Objetivos de referencia para revisar el piloto</span>${slottingTargetsHtml}</div>
+          <p class="muted-note slotting-note">${slottingPlan.note}</p>
+        </section>`;
+
       document.getElementById("app").innerHTML = `
         <p class="kpi-target-note">Objetivos de referencia del simulacro; no son metas oficiales de la compañía.</p>
         <div class="grid-6 ${state.vista === "piso" ? "role-piso" : "role-ejecutiva"}">${kpiHtml}</div>
+        ${slottingPanel}
         <div class="two-col">
           <div class="card">
             <h2>${vistaTitulo}</h2>
