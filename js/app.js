@@ -162,7 +162,7 @@ function render() {
           </div>`
         : `<div class="card executive-note">
             <h3>Alcance de la gestión</h3>
-            <p>Mariano sigue los indicadores y riesgos del corte, solicita planes a Jefatura o eleva temas a Dirección. Las tareas de dotación, equipos e instalaciones se resuelven en la vista operativa.</p>
+            <p>Pepe sigue los indicadores y riesgos del corte, solicita planes a Jefatura o eleva temas a Dirección. Las tareas de dotación, equipos e instalaciones se resuelven en la vista operativa.</p>
           </div>`;
 
       const slottingPlan = SLOTTING_PLAN[state.vista === "piso" ? "piso" : "ejecutiva"];

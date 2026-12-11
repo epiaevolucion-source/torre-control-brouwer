@@ -17,13 +17,13 @@ Todos los indicadores, alertas, dotaciones, equipos, instalaciones y despachos p
 3. En **Build and deployment**, elegí **Deploy from a branch**, seleccioná la rama principal y la carpeta `/ (root)`, y guardá.
 4. Abrí la URL que GitHub Pages muestra en esa sección.
 
-El logo Brouwer se guarda localmente en `assets/logo-brouwer.png`, así que no depende de que el sitio externo esté disponible al abrir la torre.
+El logo EP IA adjunto se guarda localmente en `assets/logo-ep-ia.jpg`, así que no depende de un sitio externo al abrir la torre.
 
 ## Acceso por roles (modo simulación)
 
 - Seleccioná **Eduardo — Jefe de Logística** e ingresá `123` para abrir Jefatura / Logística.
-- Seleccioná **Mariano — Gerente de Operaciones** e ingresá `321` para abrir su vista ejecutiva.
-- Eduardo conserva las acciones operativas **Aprobar**, **Posponer** y **Descartar**. Mariano no puede ejecutarlas; puede **Solicitar plan a Jefatura**, **Elevar a Dirección** o **Monitorear** cada riesgo.
+- Seleccioná **Pepe — Gerente de Operaciones** e ingresá `321` para abrir su vista ejecutiva.
+- Eduardo conserva las acciones operativas **Aprobar**, **Posponer** y **Descartar**. Pepe no puede ejecutarlas; puede **Solicitar plan a Jefatura**, **Elevar a Dirección** o **Monitorear** cada riesgo.
 - La sesión se cierra con el botón **Cerrar sesión**.
 
 Estas claves son de demostración: al ser una aplicación estática, quedan visibles en los archivos JavaScript y solo ocultan la vista en pantalla. No usar para proteger información confidencial. Para autenticación real hace falta un servicio con validación en servidor.

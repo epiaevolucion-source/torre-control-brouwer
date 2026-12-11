@@ -12,7 +12,7 @@ const INITIAL_STATE = {
 
     const ACCESS_USERS = [
       { id: "eduardo", key: "123", name: "Eduardo", role: "Jefe de Logística", view: "piso" },
-      { id: "mariano", key: "321", name: "Mariano", role: "Gerente de Operaciones", view: "ejecutiva" }
+      { id: "pepe", key: "321", name: "Pepe", role: "Gerente de Operaciones", view: "ejecutiva" }
     ];
     // Objetivos de referencia propuestos para este simulacro, a pedido del usuario.
     const KPI_TARGETS = {
@@ -49,7 +49,7 @@ const INITIAL_STATE = {
       },
       ejecutiva: {
         title: "Decisión ejecutiva: activar piloto de slotting",
-        intro: "Mariano solicita a Jefatura ejecutar una prueba acotada; la instrucción diaria a los operarios queda a cargo de Eduardo y del supervisor.",
+        intro: "Pepe solicita a Jefatura ejecutar una prueba acotada; la instrucción diaria a los operarios queda a cargo de Eduardo y del supervisor.",
         steps: [
           { title: "Solicitar ejecución a Jefatura", detail: "Pedir zona piloto, listado de SKU de mayor frecuencia y ubicaciones destino validadas en WMS." },
           { title: "Exigir controles de operación", detail: "Separación SKU/lote, confirmación por escaneo, FEFO y permanencia de producto frío en zona calificada de 2–8 °C." },
